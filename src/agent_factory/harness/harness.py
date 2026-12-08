@@ -441,8 +441,12 @@ class GovernedHarness(Harness):
         messages: list[ChatMessage],
         first: ChatResponse | None,
         schema: dict[str, Any],
-    ) -> tuple[dict[str, Any], list[str]]:
-        """Parse + validate structured output, re-asking with validation feedback up to max_retries."""
+    ) -> tuple[Any, list[str]]:
+        """Parse + validate structured output, re-asking with validation feedback up to max_retries.
+
+        On success the value is whatever JSON the schema accepts (usually an object); on failure it is
+        ``{"_invalid_output": ...}`` with the validation errors.
+        """
         attempts = ctx.spec.spec.execution_limits.max_retries + 1
         response = first
         transcript = list(messages)

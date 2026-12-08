@@ -317,7 +317,12 @@ class AgentService:
             if version:
                 v = self._version(session, agent, version)
             elif agent.active_version_id and not prefer_latest:
-                v = session.get(AgentVersion, agent.active_version_id)  # type: ignore[assignment]
+                active = session.get(AgentVersion, agent.active_version_id)
+                if active is None:
+                    raise InvalidStateError(
+                        "Agent's active version no longer exists. Publish a version or name one explicitly."
+                    )
+                v = active
             else:
                 candidates = [x for x in self._versions(session, agent.id) if S(x.status) in EXECUTABLE_STATUSES]
                 if not candidates:
